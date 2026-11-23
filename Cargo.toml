@@ -1,0 +1,91 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/neo-capture",
+    "crates/neo-audio",
+    "crates/neo-encode",
+    "crates/neo-transport",
+    "crates/neo-core",
+    "crates/neo-viewer",
+    "crates/neo-bench",
+    "crates/neo-cli",
+    "apps/desktop/src-tauri",
+]
+
+[workspace.package]
+version = "0.3.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+anyhow = "1"
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+tokio-tungstenite = { version = "0.26", features = ["rustls-tls-webpki-roots"] }
+futures-util = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+crossbeam-channel = "0.5"
+rand = "0.9"
+base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+opus = "0.4"
+str0m = { version = "0.26", default-features = false, features = ["rust-crypto"] }
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Dwm",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Threading",
+    "Win32_System_Performance",
+    "Win32_System_Variant",
+    "Win32_System_Ole",
+    "Win32_System_WinRT",
+    "Win32_System_WinRT_Direct3D11",
+    "Win32_System_WinRT_Graphics_Capture",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Shell_PropertiesSystem",
+    "Win32_Media_Audio",
+    "Win32_Media_Audio_Endpoints",
+    "Win32_Media_KernelStreaming",
+    "Win32_Media_MediaFoundation",
+    "Win32_Media_DirectShow",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_Storage_FileSystem",
+    "Win32_Storage_Xps",
+    "Foundation",
+    "Graphics",
+    "Graphics_Capture",
+    "Graphics_DirectX",
+    "Graphics_DirectX_Direct3D11",
+] }
+windows-core = "0.62"
+
+neo-capture = { path = "crates/neo-capture" }
+neo-audio = { path = "crates/neo-audio" }
+neo-encode = { path = "crates/neo-encode" }
+neo-transport = { path = "crates/neo-transport" }
+neo-core = { path = "crates/neo-core" }
+neo-viewer = { path = "crates/neo-viewer" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+opt-level = 3
+debug = 1
+panic = "abort"
+
+[profile.dev.package."*"]
+opt-level = 2

@@ -1,0 +1,22 @@
+{
+  "name": "neoscreenshare-monorepo",
+  "private": true,
+  "version": "0.3.0",
+  "workspaces": [
+    "packages/protocol",
+    "services/signaling",
+    "apps/desktop"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "dev:desktop": "npm -w apps/desktop run dev",
+    "dev:worker": "npm -w services/signaling run dev",
+    "deploy:worker": "npm -w services/signaling run deploy"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  }
+}

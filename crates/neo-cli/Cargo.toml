@@ -1,0 +1,15 @@
+[package]
+name = "neo-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+neo-audio.workspace = true
+neo-capture.workspace = true
+neo-core.workspace = true
+neo-encode.workspace = true
+tokio.workspace = true
+tracing-subscriber.workspace = true

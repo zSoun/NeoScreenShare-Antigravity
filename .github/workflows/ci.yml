@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-bench:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Instalar dependências JS
+        run: npm ci
+
+      - name: Testes TypeScript (Vitest + typecheck + build)
+        run: |
+          npm test
+          npm run typecheck
+          npm run build
+
+      - name: Testes Rust (workspace)
+        run: cargo test --workspace
+
+      - name: Teste funcional de pipeline (WARP + MFT Software)
+        run: cargo run --release -p neo-bench -- --ci --software
+
+  deploy-worker:
+    needs: test-and-bench
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Instalar dependências JS
+        run: npm ci
+
+      - name: Publicar Cloudflare Worker (sinalização + probe + updater)
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        working-directory: services/signaling
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy

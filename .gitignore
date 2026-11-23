@@ -1,0 +1,14 @@
+/target
+/node_modules
+**/node_modules
+**/dist
+**/.wrangler
+*.sig
+*.key
+.env
+.env.*
+!.env.example
+apps/desktop/src-tauri/target
+apps/desktop/src-tauri/gen
+.DS_Store
+Thumbs.db

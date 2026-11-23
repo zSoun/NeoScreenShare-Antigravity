@@ -1,0 +1,7 @@
+{
+  "githubRepo": "zSoun/NeoScreenShare-Antigravity",
+  "workerUrl": "https://neoscreenshare.vctx64.workers.dev",
+  "workerName": "neoscreenshare",
+  "appId": "app.neoscreenshare.desktop",
+  "version": "0.3.0"
+}

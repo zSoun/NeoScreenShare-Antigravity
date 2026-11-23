@@ -1,0 +1,73 @@
+name: Release Windows Installer
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Instalar dependências JS
+        run: npm ci
+
+      - name: Rodar testes antes da release
+        run: |
+          npm test
+          cargo test --workspace
+
+      - name: Compilar e assinar instalador NSIS (Tauri 2)
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: npx --yes @tauri-apps/cli@2 build --bundles nsis --config apps/desktop/src-tauri/tauri.conf.json
+
+      - name: Gerar latest.json e publicar GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $ver = $tag.TrimStart("v")
+          $repo = "${{ github.repository }}"
+          $nsisDir = "target/release/bundle/nsis"
+          $installer = Get-ChildItem $nsisDir -Filter "*-setup.exe" | Select-Object -First 1
+          $sigPath = "$($installer.FullName).sig"
+          $sig = (Get-Content $sigPath -Raw).Trim()
+
+          $manifest = @{
+            version = $ver
+            notes = "NeoScreenShare $tag"
+            pub_date = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+            platforms = @{
+              "windows-x86_64" = @{
+                signature = $sig
+                url = "https://github.com/$repo/releases/download/$tag/$($installer.Name)"
+              }
+            }
+          } | ConvertTo-Json -Depth 5
+
+          $latestPath = "$nsisDir/latest.json"
+          Set-Content -Path $latestPath -Value $manifest -Encoding UTF8
+
+          gh release create $tag `
+            "$($installer.FullName)" `
+            "$sigPath" `
+            "$latestPath" `
+            --title "NeoScreenShare $tag" `
+            --notes "Lançamento NeoScreenShare $tag (Windows x64 NSIS + auto-updater)."
